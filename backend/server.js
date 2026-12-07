@@ -2,15 +2,17 @@ require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
 const mongoose = require("mongoose");
-const authRoutes = require("./routes/authRoutes");
+const authRoutes = require("./src/routes/authRoutes");
 
 const app = express();
 app.use(cors());
 app.use(express.json());
 
-app.use("/api/auth", authRoutes);
-
 app.get("/api/health", (req, res) => res.json({ status: "ok" }));
+
+app.use("/api/auth", authRoutes);
+app.use("/api/customers", require("./src/routes/customerRoutes"));
+app.use("/api", require("./src/routes/transactionRoutes"));
 
 mongoose
   .connect(process.env.MONGO_URI)
