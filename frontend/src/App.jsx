@@ -1,9 +1,16 @@
-import React from 'react'
+import { Routes, Route, Navigate } from "react-router-dom";
+import ProtectedRoute from "../src/components/ProtectRoute";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
+import Dashboard from "./pages/Dashboard";
 
-const App = () => {
+export default function App() {
   return (
-    <div>App</div>
-  )
+    <Routes>
+      <Route path="/login" element={<Login />} />
+      <Route path="/register" element={<Register />} />
+      <Route path="/" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
 }
-
-export default App
