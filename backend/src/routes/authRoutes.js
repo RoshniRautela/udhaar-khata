@@ -1,5 +1,5 @@
 const router = require("express").Router();
-const { register, login, getMe } = require("../controllers/authcontroller");
+const { register, login, getMe } = require("../controllers/authController");
 const { protect } = require("../middleware/auth");
 
 router.post("/register", register);

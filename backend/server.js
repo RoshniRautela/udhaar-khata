@@ -6,6 +6,9 @@ const authRoutes = require("./src/routes/authRoutes");
 
 const app = express();
 app.use(cors());
+
+const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173").split(",");
+app.use(cors({ origin: allowedOrigins }));
 app.use(express.json());
 
 app.get("/api/health", (req, res) => res.json({ status: "ok" }));

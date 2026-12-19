@@ -6,11 +6,11 @@ const customerSchema = new mongoose.Schema(
     name: { type: String, required: true, trim: true },
     phone: { type: String, trim: true },
     address: { type: String, trim: true },
+    currentBalance: { type: Number, default: 0 }, // > 0 means the customer owes you
   },
   { timestamps: true }
 );
 
-// Same shopkeeper can't add the same phone twice (only enforced when phone exists)
 customerSchema.index(
   { shopkeeper: 1, phone: 1 },
   { unique: true, partialFilterExpression: { phone: { $type: "string", $gt: "" } } }

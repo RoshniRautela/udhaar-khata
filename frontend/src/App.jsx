@@ -4,6 +4,7 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
 import CustomerDetail from "./pages/CustomerDetail";
+import Billing from "./pages/Billing";
 
 export default function App() {
   return (
@@ -16,6 +17,7 @@ export default function App() {
         element={<ProtectedRoute><CustomerDetail /></ProtectedRoute>}
       />
       <Route path="*" element={<Navigate to="/" replace />} />
+      <Route path="/billing" element={<ProtectedRoute><Billing /></ProtectedRoute>} />
     </Routes>
   );
 }

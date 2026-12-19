@@ -13,6 +13,7 @@ export default function Navbar() {
           <button onClick={logout} className="text-sm text-gray-500 hover:text-gray-800">
             Log out
           </button>
+          <Link to="/billing" className="text-sm text-emerald-700 font-medium">New bill</Link>
         </div>
       </div>
     </header>

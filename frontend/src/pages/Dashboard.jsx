@@ -70,6 +70,9 @@ export default function Dashboard() {
               >
                 + Add
               </button>
+              <button>
+                <Link to="/billing" className="bg-gray-800 text-white px-4 py-2 rounded-lg font-medium">New bill</Link>
+              </button>
             </div>
 
             {showForm && <AddCustomerForm onAdded={handleAdded} onCancel={() => setShowForm(false)} />}
@@ -88,11 +91,11 @@ export default function Dashboard() {
                         {c.phone && <p className="text-xs text-gray-500">{c.phone}</p>}
                       </div>
                       <div className="text-right">
-                        <p className={`font-semibold ${c.balance > 0 ? "text-red-600" : c.balance < 0 ? "text-emerald-600" : "text-gray-400"}`}>
-                          {formatINR(Math.abs(c.balance))}
+                        <p className={`font-semibold ${c.currentBalance > 0 ? "text-red-600" : c.currentBalance < 0 ? "text-emerald-600" : "text-gray-400"}`}>
+                          {formatINR(Math.abs(c.currentBalance))}
                         </p>
                         <p className="text-xs text-gray-500">
-                          {c.balance > 0 ? "You will get" : c.balance < 0 ? "Advance" : "Settled"}
+                          {c.currentBalance > 0 ? "You will get" : c.currentBalance < 0 ? "Advance" : "Settled"}
                         </p>
                       </div>
                     </Link>

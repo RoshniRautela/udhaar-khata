@@ -1,14 +1,9 @@
 const router = require("express").Router();
-const {
-  addTransaction, getCustomerTransactions, deleteTransaction, getSummary,
-} = require("../controllers/transactionController");
+const { createTransaction, getCustomerTransactions, getSummary } = require("../controllers/transactionController");
 const { protect } = require("../middleware/auth");
 
-router.route("/customers/:customerId/transactions")
-  .get(protect, getCustomerTransactions)
-  .post(protect, addTransaction);
-
-router.delete("/transactions/:id", protect, deleteTransaction);
+router.post("/transactions", protect, createTransaction);
+router.get("/customers/:customerId/transactions", protect, getCustomerTransactions);
 router.get("/summary", protect, getSummary);
 
 module.exports = router;

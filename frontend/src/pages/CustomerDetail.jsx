@@ -2,15 +2,16 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import api from "../api";
 import Navbar from "../components/Navbar";
-import TransactionForm from "../components/TransactionForm";
-import { formatINR, formatDate } from "../utils/format";
+import PaymentForm from "../components/PaymentForm";
+import { formatINR, formatDateTime } from "../utils/format";
 
 export default function CustomerDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
 
-  const [data, setData] = useState(null); // { customer, balance, transactions }
-  const [formType, setFormType] = useState(null); // "credit" | "payment" | null
+  const [data, setData] = useState(null);
+  const [showPayment, setShowPayment] = useState(false);
+  const [notice, setNotice] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -26,27 +27,16 @@ export default function CustomerDetail() {
     }
   }, [id]);
 
-  useEffect(() => {
-    load();
-  }, [load]);
+  useEffect(() => { load(); }, [load]);
 
-  const handleSaved = async () => {
-    setFormType(null);
+  const handlePaymentSaved = async (result) => {
+    setShowPayment(false);
+    setNotice(result.message);
     await load();
   };
 
-  const deleteTransaction = async (txId) => {
-    if (!window.confirm("Delete this entry? The balance will be recalculated.")) return;
-    try {
-      await api.delete(`/transactions/${txId}`);
-      await load();
-    } catch {
-      setError("Could not delete entry");
-    }
-  };
-
   const deleteCustomer = async () => {
-    if (!window.confirm("Delete this customer and ALL their entries? This cannot be undone.")) return;
+    if (!window.confirm("Delete this customer and ALL their ledger entries? This cannot be undone.")) return;
     try {
       await api.delete(`/customers/${id}`);
       navigate("/");
@@ -60,7 +50,6 @@ export default function CustomerDetail() {
   return (
     <div className="min-h-screen bg-gray-50">
       <Navbar />
-
       <main className="max-w-3xl mx-auto px-4 py-6 space-y-5">
         <Link to="/" className="text-sm text-gray-500 hover:text-gray-800">← Back to customers</Link>
 
@@ -69,7 +58,6 @@ export default function CustomerDetail() {
 
         {data && (
           <>
-            {/* Header + balance */}
             <div className="bg-white border rounded-xl p-5">
               <div className="flex items-start justify-between">
                 <div>
@@ -81,79 +69,80 @@ export default function CustomerDetail() {
                   Delete customer
                 </button>
               </div>
-
               <div className="mt-4 pt-4 border-t">
                 <p className="text-xs text-gray-500">
-                  {balance > 0 ? "You will get" : balance < 0 ? "Paid in advance" : "All settled"}
+                  {balance > 0 ? "Outstanding Udhaar" : balance < 0 ? "Paid in advance" : "All settled"}
                 </p>
-                <p
-                  className={`text-3xl font-bold ${
-                    balance > 0 ? "text-red-600" : balance < 0 ? "text-emerald-600" : "text-gray-400"
-                  }`}
-                >
+                <p className={`text-3xl font-bold ${balance > 0 ? "text-red-600" : balance < 0 ? "text-emerald-600" : "text-gray-400"}`}>
                   {formatINR(Math.abs(balance))}
                 </p>
               </div>
             </div>
 
-            {/* Action buttons */}
-            {!formType && (
+            {!showPayment && (
               <div className="grid grid-cols-2 gap-3">
-                <button
-                  onClick={() => setFormType("credit")}
-                  className="bg-red-600 text-white py-3 rounded-xl font-medium"
-                >
-                  You gave ₹
-                </button>
-                <button
-                  onClick={() => setFormType("payment")}
-                  className="bg-emerald-600 text-white py-3 rounded-xl font-medium"
-                >
-                  You got ₹
+                <Link to={`/billing?customer=${id}`} className="bg-red-600 text-white py-3 rounded-xl font-medium text-center">
+                  New Udhaar
+                </Link>
+                <button onClick={() => { setShowPayment(true); setNotice(null); }} className="bg-emerald-600 text-white py-3 rounded-xl font-medium">
+                  Payment received
                 </button>
               </div>
             )}
 
-            {formType && (
-              <TransactionForm
-                customerId={id}
-                type={formType}
-                onSaved={handleSaved}
-                onCancel={() => setFormType(null)}
-              />
+            {showPayment && (
+              <PaymentForm customerId={id} onSaved={handlePaymentSaved} onCancel={() => setShowPayment(false)} />
             )}
 
-            {/* History */}
+            {notice && (
+              <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-sm space-y-2">
+                {notice.status === "failed" && <p className="text-red-600">Saved, but the message failed: {notice.error}</p>}
+                {notice.status === "simulated" && <p>Payment saved. Message simulated (see the server console).</p>}
+                {notice.status === "sent" && <p>Payment saved. Confirmation sent to the customer.</p>}
+                {notice.status === "link" && (
+                  <>
+                    <p>Payment saved.</p>
+                    <a href={notice.link} target="_blank" rel="noreferrer" className="inline-block bg-emerald-600 text-white px-3 py-2 rounded-lg">
+                      Open WhatsApp
+                    </a>
+                  </>
+                )}
+              </div>
+            )}
+
             <div>
-              <h2 className="font-semibold text-gray-800 mb-2">History</h2>
+              <h2 className="font-semibold text-gray-800 mb-2">Ledger statement</h2>
               {data.transactions.length === 0 ? (
-                <p className="text-center text-gray-500 py-8 bg-white border rounded-xl">
-                  No entries yet.
-                </p>
+                <p className="text-center text-gray-500 py-8 bg-white border rounded-xl">No entries yet.</p>
               ) : (
-                <ul className="bg-white border rounded-xl divide-y">
-                  {data.transactions.map((t) => (
-                    <li key={t._id} className="flex items-center justify-between px-4 py-3">
-                      <div>
-                        <p className="text-sm text-gray-800">{t.note || (t.type === "credit" ? "Credit given" : "Payment received")}</p>
-                        <p className="text-xs text-gray-500">{formatDate(t.date)}</p>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <p className={`font-semibold ${t.type === "credit" ? "text-red-600" : "text-emerald-600"}`}>
-                          {t.type === "credit" ? "" : "−"}
-                          {formatINR(t.amount)}
-                        </p>
-                        <button
-                          onClick={() => deleteTransaction(t._id)}
-                          className="text-xs text-gray-400 hover:text-red-600"
-                          aria-label="Delete entry"
-                        >
-                          ✕
-                        </button>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
+                <div className="bg-white border rounded-xl overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead className="text-left text-xs text-gray-500 border-b">
+                      <tr>
+                        <th className="px-3 py-2">Date</th>
+                        <th className="px-3 py-2">Item</th>
+                        <th className="px-3 py-2 text-right">Udhaar</th>
+                        <th className="px-3 py-2 text-right">Paid</th>
+                        <th className="px-3 py-2 text-right">Balance</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y">
+                      {data.transactions.map((t) => (
+                        <tr key={t._id}>
+                          <td className="px-3 py-2 whitespace-nowrap text-gray-500">{formatDateTime(t.createdAt)}</td>
+                          <td className="px-3 py-2">
+                            {t.productName}
+                            {t.note && <span className="block text-xs text-gray-400">{t.note}</span>}
+                            {t.messageStatus === "failed" && <span className="block text-xs text-red-500">message failed</span>}
+                          </td>
+                          <td className="px-3 py-2 text-right text-red-600">{t.type === "credit" ? formatINR(t.amount) : ""}</td>
+                          <td className="px-3 py-2 text-right text-emerald-600">{t.type === "payment" ? formatINR(t.amount) : ""}</td>
+                          <td className="px-3 py-2 text-right font-medium">{formatINR(t.newBalance)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               )}
             </div>
           </>
