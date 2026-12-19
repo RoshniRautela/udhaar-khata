@@ -1,6 +1,6 @@
 const mongoose = require("mongoose");
 const Customer = require("../models/Customer");
-const Transaction = require("../models/Transactions");
+const Transaction = require("../models/Transaction");
 
 const validId = (id) => mongoose.Types.ObjectId.isValid(id);
 const round2 = (n) => Math.round(n * 100) / 100;
