@@ -7,7 +7,7 @@ A digital credit ledger for small shopkeepers. Record customer credit (udhaar), 
 
 > The backend runs on a free hosting tier, so the first request after a period of inactivity can take up to a minute while the server wakes up.
 
-![Dashboard](docs/screenshots/dashboard.png)
+![Dashboard](screenshots/dashboard.png)
 
 ## Features
 
@@ -26,7 +26,7 @@ A digital credit ledger for small shopkeepers. Record customer credit (udhaar), 
 
 | Billing | Ledger statement |
 |---|---|
-| ![Billing](docs/screenshots/billing.png) | ![Ledger](docs/screenshots/ledger.png) |
+| ![Billing](screenshots/billing.png) | ![Ledger](screenshots/ledger.png) |
 
 ## Sample notification
 
